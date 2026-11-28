@@ -1,8 +1,8 @@
-# Update-Hinweis (system-setup, Schritt 6): einmal am Tag auf GitHub nach einer
-# neuen Projektversion suchen. Nur eingeschaltet, wenn im Setup gewählt.
-# Das Ergebnis zeigen Begrüßung und "status" (Datei /var/lib/system-setup/update-available).
+# Update-Hinweis (system-setup, Schritt 6): einmal am Tag nach neuen Versionen
+# dieses Projekts und von AdGuard Home suchen. Nur eingeschaltet, wenn im Setup gewählt.
+# Das Ergebnis zeigen Begrüßung und "status" (/var/lib/system-setup/*update-available).
 [Unit]
-Description=Täglich auf neue Projektversion prüfen
+Description=Täglich auf neue Versionen prüfen
 
 [Timer]
 OnBootSec=15min

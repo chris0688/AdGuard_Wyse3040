@@ -1,5 +1,5 @@
 [Unit]
-Description=Auf neue Projektversion prüfen (nur Hinweis, installiert nichts)
+Description=Auf neue Versionen prüfen (Projekt und AdGuard Home, installiert nichts)
 Wants=network-online.target
 After=network-online.target
 

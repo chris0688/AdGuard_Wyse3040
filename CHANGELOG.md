@@ -5,6 +5,14 @@ an update. Changes that only take effect on a **reinstall** (e.g. installer,
 partitioning) are marked as such.
 Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## v1.3.1
+
+- The update notice (setup step 6) now also checks **AdGuard Home**: if there
+  is a new version, `status` and the welcome screen show "Update available: v…"
+  below the AdGuard line. The source is the same as for the notice in the
+  AdGuard web interface; AdGuard is still updated there. If the update notice
+  is already switched on, nothing needs to be done.
+
 ## v1.3.0
 
 - New: update notice (setup step 6, default no). Checks GitHub once a day for a

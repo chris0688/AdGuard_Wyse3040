@@ -285,11 +285,11 @@ T_SETUP_NET_DONE="Network configured. Takes effect after the reboot."
 T_SETUP_NET_NEW_URL="AdGuard will then be reachable at: %s"
 # Step 6: update notice
 T_SETUP_UPCHECK_TITLE="Update notice"
-T_SETUP_UPCHECK_INFO_1="Checks GitHub once a day for a new version of this project and shows it in"
-T_SETUP_UPCHECK_INFO_2="the overview. Nothing is installed automatically."
+T_SETUP_UPCHECK_INFO_1="Checks once a day for new versions of this project and of AdGuard Home and"
+T_SETUP_UPCHECK_INFO_2="shows them in the overview. Nothing is installed automatically."
 T_SETUP_UPCHECK_ACTIVE="The update notice is switched on."
 T_SETUP_UPCHECK_IN_BACKUP="According to the backup, the update notice was switched on."
-T_SETUP_UPCHECK_Q="Check for new versions daily?"
+T_SETUP_UPCHECK_Q="Check for new versions daily (this project and AdGuard Home)?"
 T_SETUP_UPCHECK_ON="Update notice switched on."
 
 # ------------------------------------------------------------ Project update (system-setup --update)

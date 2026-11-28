@@ -67,16 +67,19 @@ MODEL=$(cat /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/product_name 2>/dev/n
 SETUP_VERSION=$(head -n1 /opt/system-setup/VERSION 2>/dev/null)
 # Neuere Version auf GitHub (system-update-check, im Setup einschaltbar). Nur die
 # Datei lesen, kein Netzzugriff; angezeigt nur, wenn wirklich neuer als installiert.
-UPDATE_AVAIL=""
-if [[ -f /var/lib/system-setup/update-available ]] \
-   && systemctl is-enabled --quiet system-update-check.timer 2>/dev/null; then
-    UPDATE_AVAIL=$(head -n1 /var/lib/system-setup/update-available)
-    CUR_VERSION=${SETUP_VERSION%% *}
-    if [[ ! $UPDATE_AVAIL =~ ^v[0-9][0-9A-Za-z.-]*$ || $UPDATE_AVAIL == "$CUR_VERSION" \
-          || $(printf '%s\n%s\n' "$UPDATE_AVAIL" "$CUR_VERSION" | sort -V | tail -n1) != "$UPDATE_AVAIL" ]]; then
-        UPDATE_AVAIL=""
-    fi
-fi
+# Dasselbe für AdGuard Home (agh-update-available), siehe weiter unten.
+UPDATE_CHECK=0
+systemctl is-enabled --quiet system-update-check.timer 2>/dev/null && UPDATE_CHECK=1
+# newer_than DATEI INSTALLIERT -> Version aus DATEI, wenn sie neuer ist
+newer_than() {
+    local v
+    (( UPDATE_CHECK )) && [[ -f $1 && $2 =~ ^v[0-9] ]] || return 0
+    v=$(head -n1 "$1")
+    [[ $v =~ ^v[0-9][0-9A-Za-z.-]*$ && $v != "$2" \
+       && $(printf '%s\n%s\n' "$v" "$2" | sort -V | tail -n1) == "$v" ]] && echo "$v"
+    return 0
+}
+UPDATE_AVAIL=$(newer_than /var/lib/system-setup/update-available "${SETUP_VERSION%% *}")
 OS=$(. /etc/os-release && echo "$PRETTY_NAME")
 KERNEL=$(uname -r)
 UPTIME=$(uptime_text)
@@ -156,6 +159,8 @@ else
     AGH_STATE="${RED}● ${T_MOTD_STOPPED}${NC}"
 fi
 AGH_VERSION=$(/opt/AdGuardHome/AdGuardHome --version 2>/dev/null | grep -oE 'v[0-9][0-9.]*' | head -1)
+# Verschwindet sofort, sobald AdGuard (im Webinterface) aktualisiert wurde
+AGH_UPDATE_AVAIL=$(newer_than /var/lib/system-setup/agh-update-available "$AGH_VERSION")
 AGH_FIREWALL=""
 if [[ -f /opt/AdGuardHome/AdGuardHome.yaml ]]; then
     # Port des Webinterface (im Einrichtungsassistenten gewählt), bei 80 ohne Angabe
@@ -210,6 +215,7 @@ row "$T_MOTD_RAM" "$(bar "$RAM_PCT" "$RAM_COLOR") ${RAM_COLOR}${RAM_PCT}%${NC}  
 row "$T_MOTD_DISK" "$(bar "$DISK_PCT" "$DISK_COLOR") ${DISK_COLOR}${DISK_PCT}%${NC}  ${GRAY}${DISK_USED} / ${DISK_TOTAL}${NC}"
 echo ""
 row "$T_MOTD_AGH" "${AGH_STATE} ${GRAY}${AGH_VERSION}${NC}"
+[[ -n $AGH_UPDATE_AVAIL ]] && row "" "${YELLOW}$(printf "$T_MOTD_UPDATE_AVAILABLE" "$AGH_UPDATE_AVAIL")${NC}"
 row "$T_MOTD_WEBUI" "$AGH_URL"
 [[ -n $AGH_FIREWALL ]] && row "" "$AGH_FIREWALL"
 [[ -n $WEBCONSOLE ]] && row "$T_MOTD_WEBCONSOLE" "${CYAN}${WEBCONSOLE}${NC}"

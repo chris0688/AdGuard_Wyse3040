@@ -284,11 +284,11 @@ T_SETUP_NET_DONE="Netzwerk konfiguriert. Wird nach dem Neustart aktiv."
 T_SETUP_NET_NEW_URL="AdGuard ist dann erreichbar unter: %s"
 # Schritt 6: Update-Hinweis
 T_SETUP_UPCHECK_TITLE="Update-Hinweis"
-T_SETUP_UPCHECK_INFO_1="Sucht einmal am Tag auf GitHub nach einer neuen Version dieses Projekts und"
-T_SETUP_UPCHECK_INFO_2="zeigt sie in der Übersicht an. Installiert wird dabei nichts."
+T_SETUP_UPCHECK_INFO_1="Sucht einmal am Tag nach neuen Versionen dieses Projekts und von AdGuard Home"
+T_SETUP_UPCHECK_INFO_2="und zeigt sie in der Übersicht an. Installiert wird dabei nichts."
 T_SETUP_UPCHECK_ACTIVE="Der Update-Hinweis ist eingeschaltet."
 T_SETUP_UPCHECK_IN_BACKUP="Laut Backup war der Update-Hinweis eingeschaltet."
-T_SETUP_UPCHECK_Q="Täglich nach neuen Versionen suchen?"
+T_SETUP_UPCHECK_Q="Täglich nach neuen Versionen suchen (dieses Projekt und AdGuard Home)?"
 T_SETUP_UPCHECK_ON="Update-Hinweis eingeschaltet."
 
 # ------------------------------------------------------------ Projekt-Update (system-setup --update)

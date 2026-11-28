@@ -275,7 +275,7 @@ Every step can be skipped:
 | 3. Reboot | **time** for reboots (default 04:00, also used for reboots after updates) and **regular reboot** (recommended): daily or weekly on a chosen day (default Sunday). The current time and time zone of the device are shown for reference. |
 | 4. Cockpit | optionally installs the [web console](#web-console-cockpit) |
 | 5. Network | With several wired network interfaces, first asks which one is connected to your home network (stored locally only, not in the backup). Then **keep DHCP** or set a **static IP** with gateway and DNS. Supports `ifupdown` (Debian default), `systemd-networkd` and NetworkManager. Takes effect after a reboot. |
-| 6. Update notice | optional (default: no): checks GitHub once a day for a new version of this project. If there is one, `status` and the welcome screen show "Update available: v1.x.x" below the installed version. Nothing is installed automatically; updating stays `sudo system-setup --update`. |
+| 6. Update notice | optional (default: no): checks once a day for new versions of **this project** (GitHub) and of **AdGuard Home** (the same source as the notice in the AdGuard web interface). If there is one, `status` and the welcome screen show "Update available: v…" below the respective version. Nothing is installed: update the project with `sudo system-setup --update`, AdGuard Home in its web interface. |
 
 `system-setup` stores the chosen settings in `/etc/system-setup.conf`
 (hostname, reboot schedule, Cockpit yes/no, DHCP or static IP, update notice). The file is

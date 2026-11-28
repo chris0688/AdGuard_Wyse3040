@@ -273,7 +273,7 @@ Jeder Schritt lässt sich überspringen:
 | 3. Neustart | **Uhrzeit** für Neustarts (Standard 04:00, gilt auch für Neustarts nach Updates) und **regelmäßiger Neustart** (empfohlen): täglich oder wöchentlich mit Wochentag (Standard Sonntag). Zur Kontrolle steht die aktuelle Uhrzeit und Zeitzone des Geräts dabei. |
 | 4. Cockpit | installiert auf Wunsch die [Web-Verwaltung](#web-verwaltung-cockpit) |
 | 5. Netzwerk | Bei mehreren Kabel-Netzwerkkarten zuerst die Frage, welche mit dem Heimnetz verbunden ist (nur lokal gespeichert, nicht im Backup). Dann **DHCP behalten** oder **feste IP** mit Gateway und DNS vergeben. Erkennt `ifupdown` (Debian-Standard), `systemd-networkd` und NetworkManager. Wird nach einem Neustart aktiv. |
-| 6. Update-Hinweis | optional (Vorauswahl: nein): sucht einmal am Tag auf GitHub nach einer neuen Version dieses Projekts. Gibt es eine, zeigen `status` und die Begrüßung unter der installierten Version „Update verfügbar: v1.x.x“. Installiert wird nichts, das Update bleibt `sudo system-setup --update`. |
+| 6. Update-Hinweis | optional (Vorauswahl: nein): sucht einmal am Tag nach neuen Versionen **dieses Projekts** (GitHub) und von **AdGuard Home** (dieselbe Quelle wie der Hinweis im AdGuard-Webinterface). Gibt es eine, zeigen `status` und die Begrüßung unter der jeweiligen Version „Update verfügbar: v…“. Installiert wird nichts: das Projekt mit `sudo system-setup --update`, AdGuard Home im Webinterface. |
 
 Die gewählten Einstellungen merkt sich `system-setup` in `/etc/system-setup.conf`
 (Hostname, Neustart-Plan, Cockpit ja/nein, DHCP oder feste IP, Update-Hinweis). Die Datei wird von

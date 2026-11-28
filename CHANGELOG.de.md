@@ -5,6 +5,14 @@ einem Update an. Änderungen, die nur bei einer **Neuinstallation** wirken (z.B.
 Installer, Partitionierung), sind entsprechend gekennzeichnet.
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## v1.3.1
+
+- Update-Hinweis (Setup-Schritt 6) prüft jetzt auch **AdGuard Home**: Gibt es
+  eine neue Version, zeigen `status` und die Begrüßung unter der AdGuard-Zeile
+  „Update verfügbar: v…“. Quelle ist dieselbe wie für den Hinweis im
+  AdGuard-Webinterface; aktualisiert wird AdGuard weiterhin dort. Wer den
+  Update-Hinweis schon eingeschaltet hat, muss nichts tun.
+
 ## v1.3.0
 
 - Neu: Update-Hinweis (Setup-Schritt 6, Vorauswahl nein). Sucht einmal am Tag

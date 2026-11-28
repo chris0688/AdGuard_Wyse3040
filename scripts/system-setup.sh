@@ -49,6 +49,10 @@ DEFAULT_REPO="chris0688/AdGuard_Wyse3040"
 # "status" lesen nur das Ergebnis aus der Datei (kein Netzzugriff beim Login).
 UPDATE_CHECK_TIMER="system-update-check.timer"
 UPDATE_AVAILABLE_FILE="$STATE_DIR/update-available"
+# Dasselbe für AdGuard Home (Update selbst weiterhin im Webinterface)
+AGH_BIN="/opt/AdGuardHome/AdGuardHome"
+AGH_VERSION_URL="https://static.adtidy.org/adguardhome/release/version.json"
+AGH_UPDATE_AVAILABLE_FILE="$STATE_DIR/agh-update-available"
 
 NEED_REBOOT=0
 
@@ -844,7 +848,7 @@ step_update_check() {
         echo "$T_SETUP_UPCHECK_ON"
     else
         systemctl disable --now "$UPDATE_CHECK_TIMER" >/dev/null 2>&1 || true
-        rm -f "$UPDATE_AVAILABLE_FILE"
+        rm -f "$UPDATE_AVAILABLE_FILE" "$AGH_UPDATE_AVAILABLE_FILE"
     fi
 }
 
@@ -867,27 +871,58 @@ latest_release() {
     echo "$tag"
 }
 
-# check_update – für den Timer: neuere Version gefunden -> Nummer nach
-# $UPDATE_AVAILABLE_FILE, sonst Datei löschen. Ohne Internet bleibt das letzte
-# Ergebnis stehen. Ist der Hinweis abgeschaltet, wird nichts abgefragt.
+# Neueste stabile AdGuard-Home-Version, z.B. v0.107.57. Dieselbe Quelle, die
+# AdGuard Home selbst für seinen Update-Hinweis im Webinterface nutzt.
+latest_agh_version() {
+    local v
+    v="$(curl -fsSL --max-time 20 "$AGH_VERSION_URL" 2>/dev/null \
+         | grep -oE '"version"[[:space:]]*:[[:space:]]*"v[0-9][0-9A-Za-z.-]*"' | head -n1 \
+         | sed 's/.*"\(v[^"]*\)"$/\1/' || true)"
+    [[ $v =~ ^v[0-9][0-9A-Za-z.-]*$ ]] || return 1
+    echo "$v"
+}
+
+# Installierte AdGuard-Home-Version (leer, wenn nicht installiert)
+installed_agh_version() {
+    "$AGH_BIN" --version 2>/dev/null | grep -oE 'v[0-9][0-9A-Za-z.-]*' | head -n1 || true
+}
+
+# store_newer DATEI NEUESTE INSTALLIERTE – neuere Version in DATEI merken, sonst löschen
+store_newer() {
+    mkdir -p "$STATE_DIR"
+    if [[ $3 =~ ^v[0-9] ]] && version_gt "$2" "$3"; then
+        echo "$2" > "$1"
+        echo "$1: $2"
+    else
+        rm -f "$1"
+    fi
+}
+
+# check_update – für den Timer: neuere Version dieses Projekts bzw. von AdGuard
+# Home gefunden -> Nummer in $UPDATE_AVAILABLE_FILE bzw. $AGH_UPDATE_AVAILABLE_FILE,
+# sonst die Datei löschen. Ohne Internet bleibt das letzte Ergebnis stehen.
+# Ist der Hinweis abgeschaltet, wird nichts abgefragt.
 check_update() {
-    local latest current
+    local latest rc=0
     if ! systemctl is-enabled --quiet "$UPDATE_CHECK_TIMER" 2>/dev/null; then
-        rm -f "$UPDATE_AVAILABLE_FILE"
+        rm -f "$UPDATE_AVAILABLE_FILE" "$AGH_UPDATE_AVAILABLE_FILE"
         return 0
     fi
-    if ! latest="$(latest_release "$(update_repo)")"; then
-        echo "$T_UPDATE_NO_LATEST" >&2
-        return 1
-    fi
-    current="$(installed_version)"
-    mkdir -p "$STATE_DIR"
-    if [[ $current =~ ^v[0-9] ]] && version_gt "$latest" "$current"; then
-        echo "$latest" > "$UPDATE_AVAILABLE_FILE"
-        echo "$latest"
+    if latest="$(latest_release "$(update_repo)")"; then
+        store_newer "$UPDATE_AVAILABLE_FILE" "$latest" "$(installed_version)"
     else
-        rm -f "$UPDATE_AVAILABLE_FILE"
+        echo "$T_UPDATE_NO_LATEST" >&2
+        rc=1
     fi
+    if [[ ! -x $AGH_BIN ]]; then
+        rm -f "$AGH_UPDATE_AVAILABLE_FILE"
+    elif latest="$(latest_agh_version)"; then
+        store_newer "$AGH_UPDATE_AVAILABLE_FILE" "$latest" "$(installed_agh_version)"
+    else
+        echo "AdGuard Home: $T_UPDATE_NO_LATEST" >&2
+        rc=1
+    fi
+    return "$rc"
 }
 
 # Installierte Projektversion, z.B. "v1.0.0" (erstes Wort aus $SETUP_DIR/VERSION)
