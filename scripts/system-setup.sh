@@ -4,6 +4,7 @@
 # Auf dem Gerät installiert als:  /usr/local/sbin/system-setup
 # Aufruf:                         sudo system-setup
 #                                 sudo system-setup --update   (Projekt-Update von GitHub)
+#                                 system-setup --check-update  (vom Timer system-update-check)
 #
 # Schritte (jeder einzeln überspringbar):
 #   0. nur beim ersten Lauf: Backup von USB-Stick übernehmen (AdGuard und/oder
@@ -14,6 +15,7 @@
 #   3. Automatischer Neustart: täglich/wöchentlich, Uhrzeit (auch für Updates)
 #   4. Web-Verwaltung Cockpit installieren (optional)
 #   5. Netzwerk: DHCP oder feste IP
+#   6. Update-Hinweis: täglich auf GitHub nach neuen Versionen suchen (optional)
 #
 # Die gewählten Einstellungen landen in /etc/system-setup.conf und werden von
 # system-backup mitgesichert. Dort stehen nur Codes (z.B. REBOOT_DAY=Sun), nie
@@ -36,13 +38,17 @@ CONF_VERSION=1
 # Alle Einträge, die das Setup speichert. Neue Frage im Setup = neuen Eintrag hier
 # und in save_settings ergänzen; Geräte ohne diesen Eintrag bekommen dann in der
 # Begrüßung den Hinweis, system-setup erneut auszuführen.
-SETTINGS_KEYS=(HOSTNAME ADMIN_USER REBOOT_TIME REBOOT_MODE REBOOT_DAY COCKPIT NET_MODE NET_ADDR NET_GW NET_DNS1 NET_DNS2)
+SETTINGS_KEYS=(HOSTNAME ADMIN_USER REBOOT_TIME REBOOT_MODE REBOOT_DAY COCKPIT NET_MODE NET_ADDR NET_GW NET_DNS1 NET_DNS2 UPDATE_CHECK)
 SYSTEM_BACKUP="/usr/local/sbin/system-backup"
 
 # Projekt-Update (sudo system-setup --update)
 SETUP_DIR="/opt/system-setup"
 # GitHub-Repo, aus dem Updates kommen (beim ISO-Bau in $SETUP_DIR/REPO hinterlegt)
 DEFAULT_REPO="chris0688/AdGuard_Wyse3040"
+# Update-Hinweis (Setup-Schritt 6): Der Timer prüft täglich, Begrüßung und
+# "status" lesen nur das Ergebnis aus der Datei (kein Netzzugriff beim Login).
+UPDATE_CHECK_TIMER="system-update-check.timer"
+UPDATE_AVAILABLE_FILE="$STATE_DIR/update-available"
 
 NEED_REBOOT=0
 
@@ -178,9 +184,10 @@ current_reboot_plan() {
 
 # Schreibt die aktuellen Einstellungen nach /etc/system-setup.conf
 save_settings() {
-    local reboot_mode reboot_day="" cockpit=no
+    local reboot_mode reboot_day="" cockpit=no update_check=no
     read -r reboot_mode reboot_day < <(current_reboot_plan)
     dpkg -s cockpit-ws &>/dev/null && cockpit=yes
+    systemctl is-enabled --quiet "$UPDATE_CHECK_TIMER" 2>/dev/null && update_check=yes
     [[ -n $NET_MODE ]] || detect_network_state
 
     {
@@ -198,6 +205,7 @@ save_settings() {
         echo "NET_GW=$NET_GW"
         echo "NET_DNS1=$NET_DNS1"
         echo "NET_DNS2=$NET_DNS2"
+        echo "UPDATE_CHECK=$update_check"
     } > "$SETUP_CONF"
 }
 
@@ -814,7 +822,73 @@ step_network() {
     NEED_REBOOT=1
 }
 
+# ---------------------------------------------------------------- 6. Update-Hinweis
+
+# Nur lesend: fragt bei GitHub die neueste Release-Nummer ab, installiert nichts.
+step_update_check() {
+    info "$T_SETUP_UPCHECK_TITLE"
+    local def=n
+    echo "$T_SETUP_UPCHECK_INFO_1"
+    echo "$T_SETUP_UPCHECK_INFO_2"
+    if systemctl is-enabled --quiet "$UPDATE_CHECK_TIMER" 2>/dev/null; then
+        echo "$T_SETUP_UPCHECK_ACTIVE"
+        def=y
+    elif [[ ${PRESET[UPDATE_CHECK]:-} == yes ]]; then
+        echo "$T_SETUP_UPCHECK_IN_BACKUP"
+        def=y
+    fi
+    if yesno "$T_SETUP_UPCHECK_Q" "$def"; then
+        systemctl enable --now "$UPDATE_CHECK_TIMER" >/dev/null 2>&1 || true
+        # Gleich einmal prüfen, damit die Übersicht am Ende schon stimmt
+        check_update >/dev/null 2>&1 || true
+        echo "$T_SETUP_UPCHECK_ON"
+    else
+        systemctl disable --now "$UPDATE_CHECK_TIMER" >/dev/null 2>&1 || true
+        rm -f "$UPDATE_AVAILABLE_FILE"
+    fi
+}
+
 # ---------------------------------------------------------------- Projekt-Update
+
+# GitHub-Repo für Updates (beim ISO-Bau bzw. Update in $SETUP_DIR/REPO hinterlegt)
+update_repo() {
+    local repo
+    repo="$(cat "$SETUP_DIR/REPO" 2>/dev/null || true)"
+    [[ $repo =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || repo="$DEFAULT_REPO"
+    echo "$repo"
+}
+
+# latest_release REPO -> neuestes Release, z.B. v1.3.0 (Rückgabe 1 ohne Antwort)
+latest_release() {
+    local tag
+    tag="$(curl -fsSL --max-time 20 "https://api.github.com/repos/$1/releases/latest" 2>/dev/null \
+           | sed -n 's/^[[:space:]]*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1 || true)"
+    [[ $tag =~ ^v[0-9][0-9A-Za-z.-]*$ ]] || return 1
+    echo "$tag"
+}
+
+# check_update – für den Timer: neuere Version gefunden -> Nummer nach
+# $UPDATE_AVAILABLE_FILE, sonst Datei löschen. Ohne Internet bleibt das letzte
+# Ergebnis stehen. Ist der Hinweis abgeschaltet, wird nichts abgefragt.
+check_update() {
+    local latest current
+    if ! systemctl is-enabled --quiet "$UPDATE_CHECK_TIMER" 2>/dev/null; then
+        rm -f "$UPDATE_AVAILABLE_FILE"
+        return 0
+    fi
+    if ! latest="$(latest_release "$(update_repo)")"; then
+        echo "$T_UPDATE_NO_LATEST" >&2
+        return 1
+    fi
+    current="$(installed_version)"
+    mkdir -p "$STATE_DIR"
+    if [[ $current =~ ^v[0-9] ]] && version_gt "$latest" "$current"; then
+        echo "$latest" > "$UPDATE_AVAILABLE_FILE"
+        echo "$latest"
+    else
+        rm -f "$UPDATE_AVAILABLE_FILE"
+    fi
+}
 
 # Installierte Projektversion, z.B. "v1.0.0" (erstes Wort aus $SETUP_DIR/VERSION)
 installed_version() {
@@ -854,8 +928,7 @@ show_changes() {
 # diese Version (z.B. als Zwischenschritt, siehe MIN_UPDATE_FROM)
 do_update() {
     local wanted="${1:-}" repo current latest tmp changelog min
-    repo="$(cat "$SETUP_DIR/REPO" 2>/dev/null || true)"
-    [[ $repo =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || repo="$DEFAULT_REPO"
+    repo="$(update_repo)"
     current="$(installed_version)"
 
     info "$T_UPDATE_TITLE"
@@ -867,9 +940,7 @@ do_update() {
         latest="$wanted"
     else
         t "$T_UPDATE_SEARCHING\n" "github.com/$repo"
-        latest="$(curl -fsSL --max-time 20 "https://api.github.com/repos/$repo/releases/latest" 2>/dev/null \
-                  | sed -n 's/^[[:space:]]*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
-        if [[ ! $latest =~ ^v[0-9][0-9A-Za-z.-]*$ ]]; then
+        if ! latest="$(latest_release "$repo")"; then
             err "$T_UPDATE_NO_LATEST"
             return 1
         fi
@@ -968,6 +1039,10 @@ main() {
             # nichts mehr aus der Datei nachlesen
             do_update "${2:-}"
             exit $? ;;
+        --check-update)
+            # vom Timer system-update-check (ohne Internet kein Fehler)
+            check_update || true
+            exit 0 ;;
         --check)
             # für die Begrüßung: gibt es Fragen, die noch nie beantwortet wurden?
             check_settings
@@ -994,6 +1069,7 @@ main() {
     step_reboot
     step_cockpit
     step_network
+    step_update_check
 
     save_settings
     # Einstellungen gleich mitsichern (sonst erst in der nächsten Nacht)

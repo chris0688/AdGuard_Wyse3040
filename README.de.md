@@ -120,7 +120,7 @@ sich [ergänzen](#sprachen-und-regionen)).
 | zram-Swap | komprimierter Swap im RAM (50 %), schont die eMMC | `rootfs/etc/default/zramswap` |
 | Power-Taste | kurzer Druck fährt sauber herunter | `rootfs/etc/systemd/logind.conf.d/system-setup.conf` |
 | Wyse-Fix (**nur Wyse 3040**) | DMA-Treiber `dw_dmac` gesperrt: Ohne den Fix hängt der Wyse 3040 beim Herunterfahren/Neustarten und schaltet sich nicht aus. Wird nur eingespielt, wenn das Gerät erkannt wird. | `hardware/wyse3040/etc/modprobe.d/wyse-fix.conf` |
-| Grundeinrichtung | Backup übernehmen (bei Neuinstallation), Hostname, eigener Administrator, Passwort, Neustart-Plan, optional Cockpit, DHCP/feste IP; startet automatisch beim ersten Login | `scripts/system-setup.sh` → `sudo system-setup`, `rootfs/etc/profile.d/system-setup.sh` |
+| Grundeinrichtung | Backup übernehmen (bei Neuinstallation), Hostname, eigener Administrator, Passwort, Neustart-Plan, optional Cockpit, DHCP/feste IP, optional Update-Hinweis; startet automatisch beim ersten Login | `scripts/system-setup.sh` → `sudo system-setup`, `rootfs/etc/profile.d/system-setup.sh` |
 
 Unter `rootfs/` liegen nur **eigene Dateien bzw. Drop-ins** (`*.conf.d/`,
 `*-local`), nie komplette Kopien von Paketdateien. So bleiben Debian-Updates
@@ -273,9 +273,10 @@ Jeder Schritt lässt sich überspringen:
 | 3. Neustart | **Uhrzeit** für Neustarts (Standard 04:00, gilt auch für Neustarts nach Updates) und **regelmäßiger Neustart** (empfohlen): täglich oder wöchentlich mit Wochentag (Standard Sonntag). Zur Kontrolle steht die aktuelle Uhrzeit und Zeitzone des Geräts dabei. |
 | 4. Cockpit | installiert auf Wunsch die [Web-Verwaltung](#web-verwaltung-cockpit) |
 | 5. Netzwerk | Bei mehreren Kabel-Netzwerkkarten zuerst die Frage, welche mit dem Heimnetz verbunden ist (nur lokal gespeichert, nicht im Backup). Dann **DHCP behalten** oder **feste IP** mit Gateway und DNS vergeben. Erkennt `ifupdown` (Debian-Standard), `systemd-networkd` und NetworkManager. Wird nach einem Neustart aktiv. |
+| 6. Update-Hinweis | optional (Vorauswahl: nein): sucht einmal am Tag auf GitHub nach einer neuen Version dieses Projekts. Gibt es eine, zeigen `status` und die Begrüßung unter der installierten Version „Update verfügbar: v1.x.x“. Installiert wird nichts, das Update bleibt `sudo system-setup --update`. |
 
 Die gewählten Einstellungen merkt sich `system-setup` in `/etc/system-setup.conf`
-(Hostname, Neustart-Plan, Cockpit ja/nein, DHCP oder feste IP). Die Datei wird von
+(Hostname, Neustart-Plan, Cockpit ja/nein, DHCP oder feste IP, Update-Hinweis). Die Datei wird von
 [`system-backup`](#tipps-für-den-betrieb) mitgesichert. Das Linux-Passwort wird
 bewusst **nicht** gespeichert.
 
@@ -320,6 +321,8 @@ Welche Version installiert ist, zeigt `sudo system-setup --version`.
 
 - Das Update läuft **nur auf Befehl**, nie automatisch. Läuft alles, ist es
   nicht nötig. Vorher die Änderungen lesen und entscheiden, ob man sie braucht.
+- Wer wissen möchte, wann es eine neue Version gibt: den **Update-Hinweis** in
+  `sudo system-setup` einschalten (Schritt 6). `status` zeigt dann „Update verfügbar: v1.x.x“.
 - **AdGuard Home** selbst wird dabei **nicht** aktualisiert (das geht im
   AdGuard-Webinterface), die normalen Debian-Updates laufen ohnehin automatisch.
 - Eigene Änderungen an Dateien dieses Projekts auf dem Gerät werden überschrieben.

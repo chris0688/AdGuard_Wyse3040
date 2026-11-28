@@ -43,6 +43,7 @@ T_MOTD_CHECK_WITH="Prüfen mit:"
 T_MOTD_HOSTNAME="Hostname:"
 T_MOTD_DEVICE="Gerät:"
 T_MOTD_INSTALLED="Installiert:"
+T_MOTD_UPDATE_AVAILABLE="Update verfügbar: %s"
 T_MOTD_SYSTEM="System:"
 T_MOTD_UPTIME="Laufzeit:"
 T_MOTD_IPV4="IPv4-Adresse:"
@@ -281,6 +282,14 @@ T_SETUP_NET_RESOLV_SYMLINK="/etc/resolv.conf ist ein Symlink (resolvconf/systemd
 T_SETUP_NET_UNKNOWN_BACKEND="Unbekannte Netzwerkverwaltung – bitte manuell konfigurieren."
 T_SETUP_NET_DONE="Netzwerk konfiguriert. Wird nach dem Neustart aktiv."
 T_SETUP_NET_NEW_URL="AdGuard ist dann erreichbar unter: %s"
+# Schritt 6: Update-Hinweis
+T_SETUP_UPCHECK_TITLE="Update-Hinweis"
+T_SETUP_UPCHECK_INFO_1="Sucht einmal am Tag auf GitHub nach einer neuen Version dieses Projekts und"
+T_SETUP_UPCHECK_INFO_2="zeigt sie in der Übersicht an. Installiert wird dabei nichts."
+T_SETUP_UPCHECK_ACTIVE="Der Update-Hinweis ist eingeschaltet."
+T_SETUP_UPCHECK_IN_BACKUP="Laut Backup war der Update-Hinweis eingeschaltet."
+T_SETUP_UPCHECK_Q="Täglich nach neuen Versionen suchen?"
+T_SETUP_UPCHECK_ON="Update-Hinweis eingeschaltet."
 
 # ------------------------------------------------------------ Projekt-Update (system-setup --update)
 T_UPDATE_TITLE="Projekt-Update (AdGuard-Wyse3040)"

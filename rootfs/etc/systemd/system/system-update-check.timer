@@ -1,0 +1,13 @@
+# Update-Hinweis (system-setup, Schritt 6): einmal am Tag auf GitHub nach einer
+# neuen Projektversion suchen. Nur eingeschaltet, wenn im Setup gewählt.
+# Das Ergebnis zeigen Begrüßung und "status" (Datei /var/lib/system-setup/update-available).
+[Unit]
+Description=Täglich auf neue Projektversion prüfen
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=1d
+RandomizedDelaySec=30min
+
+[Install]
+WantedBy=timers.target

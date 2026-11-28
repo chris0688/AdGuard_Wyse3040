@@ -5,6 +5,15 @@ einem Update an. Änderungen, die nur bei einer **Neuinstallation** wirken (z.B.
 Installer, Partitionierung), sind entsprechend gekennzeichnet.
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## v1.3.0
+
+- Neu: Update-Hinweis (Setup-Schritt 6, Vorauswahl nein). Sucht einmal am Tag
+  auf GitHub nach einer neuen Version dieses Projekts. Gibt es eine, zeigen
+  `status` und die Begrüßung unter der installierten Version „Update verfügbar:
+  v1.x.x“. Installiert wird nichts, das Update startet man weiterhin selbst mit
+  `sudo system-setup --update`. Die Einstellung wird mitgesichert. Nach dem
+  Update weist die Begrüßung auf die neue Frage im Setup hin.
+
 ## v1.2.3
 
 - Setup-Schritt Passwort: Der Benutzer wird aus einer nummerierten Liste

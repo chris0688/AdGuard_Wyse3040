@@ -124,6 +124,12 @@ udevadm control --reload         # USB-Stick-Meldungen (90-system-usb.rules)
 systemctl enable system-banner.service
 systemctl enable --now system-banner.path
 systemctl enable --now system-backup.timer
+# Update-Hinweis: wird im Setup ein-/ausgeschaltet (hier nie eingeschaltet).
+# Nach einem Update ist der alte Hinweis überholt – gleich neu prüfen.
+rm -f /var/lib/system-setup/update-available
+if systemctl is-enabled --quiet system-update-check.timer 2>/dev/null; then
+    systemctl start --no-block system-update-check.service || true
+fi
 /usr/local/sbin/system-banner
 systemctl restart systemd-journald
 systemctl enable --now fail2ban

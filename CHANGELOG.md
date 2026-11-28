@@ -5,6 +5,15 @@ an update. Changes that only take effect on a **reinstall** (e.g. installer,
 partitioning) are marked as such.
 Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## v1.3.0
+
+- New: update notice (setup step 6, default no). Checks GitHub once a day for a
+  new version of this project. If there is one, `status` and the welcome screen
+  show "Update available: v1.x.x" below the installed version. Nothing is
+  installed; you still start the update yourself with `sudo system-setup --update`.
+  The setting is included in the backup. After the update, the welcome screen
+  points to the new question in the setup.
+
 ## v1.2.3
 
 - Setup step password: the user is chosen from a numbered list (the logged-in

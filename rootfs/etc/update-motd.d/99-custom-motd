@@ -65,6 +65,18 @@ HOSTNAME=$(hostname)
 MODEL=$(cat /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/product_name 2>/dev/null | tr '\n' ' ' | sed 's/ *$//')
 # Projektversion, mit der das Gerät installiert wurde (von build-iso.sh)
 SETUP_VERSION=$(head -n1 /opt/system-setup/VERSION 2>/dev/null)
+# Neuere Version auf GitHub (system-update-check, im Setup einschaltbar). Nur die
+# Datei lesen, kein Netzzugriff; angezeigt nur, wenn wirklich neuer als installiert.
+UPDATE_AVAIL=""
+if [[ -f /var/lib/system-setup/update-available ]] \
+   && systemctl is-enabled --quiet system-update-check.timer 2>/dev/null; then
+    UPDATE_AVAIL=$(head -n1 /var/lib/system-setup/update-available)
+    CUR_VERSION=${SETUP_VERSION%% *}
+    if [[ ! $UPDATE_AVAIL =~ ^v[0-9][0-9A-Za-z.-]*$ || $UPDATE_AVAIL == "$CUR_VERSION" \
+          || $(printf '%s\n%s\n' "$UPDATE_AVAIL" "$CUR_VERSION" | sort -V | tail -n1) != "$UPDATE_AVAIL" ]]; then
+        UPDATE_AVAIL=""
+    fi
+fi
 OS=$(. /etc/os-release && echo "$PRETTY_NAME")
 KERNEL=$(uname -r)
 UPTIME=$(uptime_text)
@@ -188,6 +200,7 @@ echo -e "$LINE"
 row "$T_MOTD_HOSTNAME" "${CYAN}$HOSTNAME${NC}"
 [[ -n $MODEL ]] && row "$T_MOTD_DEVICE" "${CYAN}$MODEL${NC}"
 [[ -n $SETUP_VERSION ]] && row "$T_MOTD_INSTALLED" "${CYAN}AdGuard-Wyse3040 $SETUP_VERSION${NC}"
+[[ -n $UPDATE_AVAIL ]] && row "" "${YELLOW}$(printf "$T_MOTD_UPDATE_AVAILABLE" "$UPDATE_AVAIL")${NC}"
 row "$T_MOTD_SYSTEM" "${CYAN}$OS${NC} ${GRAY}(Kernel $KERNEL)${NC}"
 row "$T_MOTD_UPTIME" "${CYAN}$UPTIME${NC}"
 row "$T_MOTD_IPV4" "${CYAN}$IP_ADDR${NC}"

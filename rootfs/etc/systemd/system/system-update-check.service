@@ -1,0 +1,8 @@
+[Unit]
+Description=Auf neue Projektversion prüfen (nur Hinweis, installiert nichts)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/system-setup --check-update

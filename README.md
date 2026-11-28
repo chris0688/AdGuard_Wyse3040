@@ -119,7 +119,7 @@ stick (≥ 1 GB), and a keyboard and monitor for the installation only.
 | zram swap | compressed swap in RAM (50 %), spares the eMMC | `rootfs/etc/default/zramswap` |
 | Power button | a short press shuts down cleanly | `rootfs/etc/systemd/logind.conf.d/system-setup.conf` |
 | Wyse fix (**Wyse 3040 only**) | DMA driver `dw_dmac` blacklisted: without the fix the Wyse 3040 hangs on shutdown/reboot and does not power off. Only applied when the device is detected. | `hardware/wyse3040/etc/modprobe.d/wyse-fix.conf` |
-| Basic setup | restore a backup (on reinstall), hostname, own admin user, password, reboot schedule, optional Cockpit, DHCP/static IP; starts automatically on first login | `scripts/system-setup.sh` → `sudo system-setup`, `rootfs/etc/profile.d/system-setup.sh` |
+| Basic setup | restore a backup (on reinstall), hostname, own admin user, password, reboot schedule, optional Cockpit, DHCP/static IP, optional update notice; starts automatically on first login | `scripts/system-setup.sh` → `sudo system-setup`, `rootfs/etc/profile.d/system-setup.sh` |
 
 `rootfs/` contains only **own files or drop-ins** (`*.conf.d/`, `*-local`),
 never full copies of package files. This keeps Debian updates conflict-free and
@@ -275,9 +275,10 @@ Every step can be skipped:
 | 3. Reboot | **time** for reboots (default 04:00, also used for reboots after updates) and **regular reboot** (recommended): daily or weekly on a chosen day (default Sunday). The current time and time zone of the device are shown for reference. |
 | 4. Cockpit | optionally installs the [web console](#web-console-cockpit) |
 | 5. Network | With several wired network interfaces, first asks which one is connected to your home network (stored locally only, not in the backup). Then **keep DHCP** or set a **static IP** with gateway and DNS. Supports `ifupdown` (Debian default), `systemd-networkd` and NetworkManager. Takes effect after a reboot. |
+| 6. Update notice | optional (default: no): checks GitHub once a day for a new version of this project. If there is one, `status` and the welcome screen show "Update available: v1.x.x" below the installed version. Nothing is installed automatically; updating stays `sudo system-setup --update`. |
 
 `system-setup` stores the chosen settings in `/etc/system-setup.conf`
-(hostname, reboot schedule, Cockpit yes/no, DHCP or static IP). The file is
+(hostname, reboot schedule, Cockpit yes/no, DHCP or static IP, update notice). The file is
 backed up by [`system-backup`](#tips-for-daily-use). The Linux password is
 deliberately **not** stored.
 
@@ -322,6 +323,8 @@ have to type `yes`. A backup is created automatically before installing.
 - The update runs **only on command**, never automatically. If everything
   works, it is not necessary. Read the changes first and decide whether you
   need them.
+- Want to know when there is a new version? Switch on the **update notice** in
+  `sudo system-setup` (step 6): `status` then shows "Update available: v1.x.x".
 - **AdGuard Home** itself is **not** updated (do that in the AdGuard web
   interface); the regular Debian updates run automatically anyway.
 - Your own changes to files of this project on the device are overwritten.
