@@ -221,21 +221,52 @@ restore_file() {
     return 1
 }
 
+# Gewählte AdGuard-Version + Systemeinstellungen als EIN Archiv in den
+# Home-Ordner legen. Aufbau wie auf dem USB-Stick (Ordner AdGuard-Backup/):
+# Entpackt auf einen Stick kopiert, findet ihn eine Neuinstallation direkt.
 export_for_download() {
+    if (( ${#BACKUPS[@]} == 0 )); then
+        warn "$T_BACKUP_COPY_NONE"
+        return 0
+    fi
     choose_backup "$T_BACKUP_Q_EXPORT" || return 0
     local user="${SUDO_USER:-}"
     if [[ -z $user || $user == root ]]; then
         warn "$T_BACKUP_EXPORT_NEED_SUDO"
         return 0
     fi
-    local home target
+    local home stamp name target tmp content
     home="$(getent passwd "$user" | cut -d: -f6)"
-    target="$home/$(basename "$CHOSEN")"
-    install -m 600 -o "$user" -g "$(id -gn "$user")" "$CHOSEN" "$target"
+    stamp="$(basename "$CHOSEN" .yaml)"
+    name="${USB_DIR_NAME}_$(hostname)_${stamp#AdGuardHome-}.tar.gz"
+    target="$home/$name"
+
+    tmp="$(mktemp -d)"
+    mkdir "$tmp/$USB_DIR_NAME"
+    cp --preserve=timestamps "$CHOSEN" "$tmp/$USB_DIR_NAME/"
+    content="$(t "$T_BACKUP_EXPORT_CONTENT" "$(pretty_date "$CHOSEN")")"
+    if [[ -f $BACKUP_DIR/system-setup.conf ]]; then
+        cp --preserve=timestamps "$BACKUP_DIR/system-setup.conf" "$tmp/$USB_DIR_NAME/"
+        content+=" + $T_BACKUP_SYSTEM_SETTINGS"
+    fi
+    if ! tar -czf "$target" -C "$tmp" --owner=0 --group=0 "$USB_DIR_NAME"; then
+        rm -rf -- "$tmp"
+        err "$T_BACKUP_COPY_FAILED"
+        return 0
+    fi
+    rm -rf -- "$tmp"
+    chown "$user:$(id -gn "$user")" "$target"
+    chmod 600 "$target"
+
     info "$(t "$T_BACKUP_EXPORTED" "$target")"
+    echo "  $content"
+    echo
     echo "$T_BACKUP_EXPORT_HOW"
-    echo "  scp ${user}@$(hostname -I | awk '{print $1}'):$(basename "$target") ."
-    t "$T_BACKUP_EXPORT_CLEANUP\n" "rm ~/$(basename "$target")"
+    echo "  scp ${user}@$(hostname -I | awk '{print $1}'):$name ."
+    echo
+    t "$T_BACKUP_EXPORT_UNPACK_1\n" "$USB_DIR_NAME/"
+    echo "$T_BACKUP_EXPORT_UNPACK_2"
+    t "$T_BACKUP_EXPORT_CLEANUP\n" "rm ~/$name"
 }
 
 # ---------------------------------------------------------------- USB-Stick: Grundlagen

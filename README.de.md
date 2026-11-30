@@ -459,7 +459,9 @@ nicht erreichbar. Uhrzeit und Rhythmus lassen sich mit `sudo system-setup` ände
   3. **auf USB-Stick kopieren**: eine Version oder alle (Enter), in den Ordner
      `AdGuard-Backup/` auf dem Stick
   4. **von USB-Stick wiederherstellen**
-  5. **Version zum Download bereitlegen** (für WinSCP/`scp`)
+  5. **Sicherung zum Download bereitlegen** (für WinSCP/`scp`): eine Version
+     plus Systemeinstellungen als **ein Archiv** im Home-Ordner
+     (`AdGuard-Backup_<hostname>_<datum>.tar.gz`)
 
   USB-Sticks mit FAT32, exFAT, NTFS oder ext4 werden erkannt. Bei mehreren
   Sticks wird gefragt. Der Stick ist nur während des Kopierens eingehängt (schützt
@@ -482,8 +484,11 @@ nicht erreichbar. Uhrzeit und Rhythmus lassen sich mit `sudo system-setup` ände
   **3** → **Enter** für alle. Alternativ per „Download bereitlegen“ und
   [WinSCP](https://winscp.net) (grafisch, Anmeldung wie bei SSH) oder PowerShell:
   ```powershell
-  scp "<benutzer>@<IP>:AdGuardHome-*.yaml" .
+  scp "<benutzer>@<IP>:AdGuard-Backup_*.tar.gz" .
   ```
+  Entpackt (Windows 11: Rechtsklick → *Alle extrahieren*, sonst z.B. 7-Zip)
+  ergibt das den Ordner `AdGuard-Backup/`. So auf einen USB-Stick kopiert, wird
+  er bei einer Neuinstallation gefunden wie ein mit Menüpunkt **3** erstellter.
 
   **Nach einer Neuinstallation wiederherstellen:** siehe
   [Neues Gerät aus Backup aufsetzen](#neues-gerät-aus-backup-aufsetzen).

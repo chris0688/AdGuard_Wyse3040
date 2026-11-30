@@ -5,6 +5,14 @@ an update. Changes that only take effect on a **reinstall** (e.g. installer,
 partitioning) are marked as such.
 Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## v1.3.2
+
+- `system-backup` → **5** (provide for download) now creates **one archive**:
+  the chosen AdGuard version **plus the system settings**
+  (`AdGuard-Backup_<hostname>_<date>.tar.gz`). Unpacked, it gives the folder
+  `AdGuard-Backup/` – copied like that to a USB stick, a reinstall finds it
+  directly.
+
 ## v1.3.1
 
 - The update notice (setup step 6) now also checks **AdGuard Home**: if there

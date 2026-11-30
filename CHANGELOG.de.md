@@ -5,6 +5,14 @@ einem Update an. Änderungen, die nur bei einer **Neuinstallation** wirken (z.B.
 Installer, Partitionierung), sind entsprechend gekennzeichnet.
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## v1.3.2
+
+- `system-backup` → **5** (zum Download bereitlegen) legt jetzt **ein Archiv**
+  an: die gewählte AdGuard-Version **plus Systemeinstellungen**
+  (`AdGuard-Backup_<hostname>_<datum>.tar.gz`). Entpackt ergibt es den Ordner
+  `AdGuard-Backup/` – so auf einen USB-Stick kopiert, findet ihn eine
+  Neuinstallation direkt.
+
 ## v1.3.1
 
 - Update-Hinweis (Setup-Schritt 6) prüft jetzt auch **AdGuard Home**: Gibt es

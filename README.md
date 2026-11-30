@@ -458,7 +458,9 @@ network. Time and frequency can be changed with `sudo system-setup`.
   3. **copy to USB stick**: one version or all (Enter), into the folder
      `AdGuard-Backup/` on the stick
   4. **restore from USB stick**
-  5. **provide a version for download** (for WinSCP/`scp`)
+  5. **provide a backup for download** (for WinSCP/`scp`): one version plus
+     the system settings as **one archive** in your home folder
+     (`AdGuard-Backup_<hostname>_<date>.tar.gz`)
 
   USB sticks with FAT32, exFAT, NTFS or ext4 are recognized. With several
   sticks you are asked which one. The stick is only mounted while copying
@@ -481,8 +483,11 @@ network. Time and frequency can be changed with `sudo system-setup`.
   "provide for download" and [WinSCP](https://winscp.net) (graphical, same
   login as SSH) or PowerShell:
   ```powershell
-  scp "<user>@<IP>:AdGuardHome-*.yaml" .
+  scp "<user>@<IP>:AdGuard-Backup_*.tar.gz" .
   ```
+  Unpacked (Windows 11: right-click → *Extract all*, otherwise e.g. 7-Zip) this
+  gives the folder `AdGuard-Backup/`. Copied like that to a USB stick, it is
+  found on a reinstall just like one created with menu item **3**.
 
   **Restore after a reinstall:** see
   [new device from a backup](#setting-up-a-new-device-from-a-backup).
