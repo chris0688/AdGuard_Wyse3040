@@ -12,6 +12,9 @@ Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
   (`AdGuard-Backup_<hostname>_<date>.tar.gz`). Unpacked, it gives the folder
   `AdGuard-Backup/` – copied like that to a USB stick, a reinstall finds it
   directly.
+- New menu item **6**: deletes the provided files in your home folder again
+  (instead of `rm …`). It is only shown while there are any, including single
+  `AdGuardHome-*.yaml` files from earlier versions.
 
 ## v1.3.1
 

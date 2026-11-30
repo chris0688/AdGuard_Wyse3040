@@ -461,6 +461,8 @@ network. Time and frequency can be changed with `sudo system-setup`.
   5. **provide a backup for download** (for WinSCP/`scp`): one version plus
      the system settings as **one archive** in your home folder
      (`AdGuard-Backup_<hostname>_<date>.tar.gz`)
+  6. **delete provided files**: only shown while such files are in your home
+     folder (after downloading)
 
   USB sticks with FAT32, exFAT, NTFS or ext4 are recognized. With several
   sticks you are asked which one. The stick is only mounted while copying

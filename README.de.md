@@ -462,6 +462,8 @@ nicht erreichbar. Uhrzeit und Rhythmus lassen sich mit `sudo system-setup` ände
   5. **Sicherung zum Download bereitlegen** (für WinSCP/`scp`): eine Version
      plus Systemeinstellungen als **ein Archiv** im Home-Ordner
      (`AdGuard-Backup_<hostname>_<datum>.tar.gz`)
+  6. **bereitgelegte Dateien löschen**: erscheint nur, solange solche Dateien im
+     Home-Ordner liegen (nach dem Herunterladen)
 
   USB-Sticks mit FAT32, exFAT, NTFS oder ext4 werden erkannt. Bei mehreren
   Sticks wird gefragt. Der Stick ist nur während des Kopierens eingehängt (schützt

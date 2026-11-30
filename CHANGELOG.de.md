@@ -12,6 +12,9 @@ English version: [CHANGELOG.md](CHANGELOG.md)
   (`AdGuard-Backup_<hostname>_<datum>.tar.gz`). Entpackt ergibt es den Ordner
   `AdGuard-Backup/` – so auf einen USB-Stick kopiert, findet ihn eine
   Neuinstallation direkt.
+- Neuer Menüpunkt **6**: löscht die bereitgelegten Dateien im Home-Ordner
+  wieder (statt `rm …`). Er erscheint nur, solange dort welche liegen, auch
+  einzelne `AdGuardHome-*.yaml` von früheren Versionen.
 
 ## v1.3.1
 

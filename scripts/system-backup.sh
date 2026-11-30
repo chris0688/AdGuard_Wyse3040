@@ -266,7 +266,28 @@ export_for_download() {
     echo
     t "$T_BACKUP_EXPORT_UNPACK_1\n" "$USB_DIR_NAME/"
     echo "$T_BACKUP_EXPORT_UNPACK_2"
-    t "$T_BACKUP_EXPORT_CLEANUP\n" "rm ~/$name"
+    echo "$T_BACKUP_EXPORT_CLEANUP"
+}
+
+# Bereitgelegte Dateien im Home-Ordner des Benutzers (auch einzelne
+# AdGuardHome-*.yaml, so wurde bis v1.3.1 bereitgelegt)
+exported_files() {
+    local user="${SUDO_USER:-}" home
+    [[ -n $user && $user != root ]] || return 0
+    home="$(getent passwd "$user" | cut -d: -f6)"
+    [[ -d $home ]] || return 0
+    find "$home" -maxdepth 1 -type f \( -name "${USB_DIR_NAME}_*.tar.gz" \
+         -o -name 'AdGuardHome-*.yaml' \) 2>/dev/null | sort || true
+}
+
+delete_exports() {
+    local f
+    echo
+    echo "$T_BACKUP_EXPORTS_TITLE"
+    for f in "${EXPORTS[@]}"; do echo "   •  $(basename "$f")"; done
+    adguard_yesno "$T_BACKUP_Q_DELETE_EXPORTS" n || return 0
+    rm -f -- "${EXPORTS[@]}"
+    info "$T_BACKUP_EXPORTS_DELETED"
 }
 
 # ---------------------------------------------------------------- USB-Stick: Grundlagen
@@ -509,6 +530,13 @@ while true; do
     echo "  3) $T_BACKUP_MENU_3"
     echo "  4) $T_BACKUP_MENU_4"
     echo "  5) $T_BACKUP_MENU_5"
+    # Nur sichtbar, solange bereitgelegte Dateien im Home-Ordner liegen
+    mapfile -t EXPORTS < <(exported_files)
+    max=5
+    if (( ${#EXPORTS[@]} )); then
+        echo "  6) $(t "$T_BACKUP_MENU_6" "${#EXPORTS[@]}")"
+        max=6
+    fi
     echo "  0) $T_BACKUP_MENU_0"
     read -rp "$T_CHOICE [0]: " choice
     case "$choice" in
@@ -517,7 +545,8 @@ while true; do
         3) copy_to_usb ;;
         4) restore_from_usb ;;
         5) (( ${#BACKUPS[@]} )) && export_for_download ;;
+        6) if (( max == 6 )); then delete_exports; else warn "$(t "$T_NUMBER_RANGE" 0 "$max")"; fi ;;
         0|"") exit 0 ;;
-        *) warn "$(t "$T_NUMBER_RANGE" 0 5)" ;;
+        *) warn "$(t "$T_NUMBER_RANGE" 0 "$max")" ;;
     esac
 done
